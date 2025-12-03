@@ -1,0 +1,15 @@
+include README.md
+include README_API_TESTS.md
+include README_TEST_ORGANIZATION.md
+include README_v2.md
+include LICENSE
+include requirements.txt
+recursive-include swagger_parser *.py
+recursive-include swagger_parser *.mustache
+recursive-include tests *.py
+recursive-include tests *.json
+global-exclude *.pyc
+global-exclude __pycache__
+global-exclude .pytest_cache
+global-exclude .coverage
+global-exclude *.egg-info

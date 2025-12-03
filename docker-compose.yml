@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  swagger-parser:
+    build:
+      context: .
+      target: production
+    volumes:
+      - ./data:/app/data:ro
+      - ./output:/app/output
+      - ./.cache:/app/.cache
+    environment:
+      - SWAGGER_API_BASE_URL=${SWAGGER_API_BASE_URL:-https://api.example.com}
+      - SWAGGER_API_TIMEOUT=${SWAGGER_API_TIMEOUT:-30}
+      - SWAGGER_TEMPLATE_ENGINE=${SWAGGER_TEMPLATE_ENGINE:-mustache}
+      - SWAGGER_LOG_LEVEL=${SWAGGER_LOG_LEVEL:-INFO}
+    command: ["generate", "all", "/app/data/data.json", "/app/output"]
+
+  swagger-parser-dev:
+    build:
+      context: .
+      target: development
+    volumes:
+      - .:/app
+      - ./.cache:/app/.cache
+    environment:
+      - SWAGGER_API_BASE_URL=${SWAGGER_API_BASE_URL:-https://api.example.com}
+      - SWAGGER_API_TIMEOUT=${SWAGGER_API_TIMEOUT:-30}
+      - SWAGGER_TEMPLATE_ENGINE=${SWAGGER_TEMPLATE_ENGINE:-mustache}
+      - SWAGGER_LOG_LEVEL=${SWAGGER_LOG_LEVEL:-DEBUG}
+    command: ["python", "-m", "pytest", "tests/", "-v", "--cov=swagger_parser"]
+
+  swagger-parser-web:
+    build:
+      context: .
+      target: production
+    ports:
+      - "8000:8000"
+    environment:
+      - SWAGGER_API_BASE_URL=${SWAGGER_API_BASE_URL:-https://api.example.com}
+      - SWAGGER_API_TIMEOUT=${SWAGGER_API_TIMEOUT:-30}
+      - SWAGGER_TEMPLATE_ENGINE=${SWAGGER_TEMPLATE_ENGINE:-mustache}
+      - SWAGGER_LOG_LEVEL=${SWAGGER_LOG_LEVEL:-INFO}
+    volumes:
+      - ./web:/app/web
+    command: ["python", "-m", "swagger_parser.web.app"]
+
+networks:
+  default:
+    name: swagger-parser-network

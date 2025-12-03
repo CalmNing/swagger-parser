@@ -1,0 +1,80 @@
+import requests
+import json
+import pytest
+import sys
+import os
+from typing import Dict, Any
+from swagger_parser.utils import generate_mock_data_for_model
+from test_config import TestConfig
+
+# 将项目根目录添加到Python路径中
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# 服务器URL
+BASE_URL = TestConfig.BASE_URL
+
+{{#model_imports}}
+# 模型导入
+from models.schema_models import {{model_imports}}
+{{/model_imports}}
+
+class {{class_name}}:
+    """{{tag_name}} 相关接口测试"""
+
+    {{#apis}}
+    def test_{{operationId}}(self):
+        """
+        测试: {{summary}}
+        方法: {{method}}
+        路径: {{path}}
+        """
+        url = BASE_URL + "{{path}}"
+        
+        # 请求头
+        headers = TestConfig.DEFAULT_HEADERS.copy()
+        
+        {{#hasHeaderParams}}
+        # 请求头参数
+        {{#headerParams}}
+        headers["{{name}}"] = {{{exampleValue}}}
+        {{/headerParams}}
+        {{/hasHeaderParams}}
+        
+        {{#hasParams}}
+        # 查询参数
+        params = {}
+        {{#queryParams}}
+        params["{{name}}"] = {{{exampleValue}}}
+        {{/queryParams}}
+        {{/hasParams}}
+        
+        {{#hasBody}}
+        # 请求体使用模型
+        {{#bodyRef}}
+        payload = generate_mock_data_for_model({{.}})  # 生成模拟数据
+        {{/bodyRef}}
+        {{/hasBody}}
+        
+        {{#hasPathParams}}
+        # 路径参数
+        {{#pathParams}}
+        url = url.replace("{{{bracketName}}}", str({{{exampleValue}}}))
+        {{/pathParams}}
+        {{/hasPathParams}}
+        
+        # 发起请求
+        response = requests.{{method}}(
+            url,
+            {{#hasParams}}params=params,{{/hasParams}}
+            {{#hasBody}}json={{#bodyRef}}payload.dict(){{/bodyRef}}{{^bodyRef}}{}{{/bodyRef}},{{/hasBody}}
+            headers=headers,
+            timeout=TestConfig.TIMEOUT
+        )
+        
+        # 基本断言 - 根据您的API期望进行自定义
+        assert response.status_code in [200, 201, 204]
+
+    {{/apis}}
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])

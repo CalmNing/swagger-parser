@@ -1,0 +1,11 @@
+from typing import List
+
+from pydantic import BaseModel
+
+{{#result}}
+class {{class_name}}(BaseModel):
+    {{#field}}
+    {{field_name}} : {{field_type}} {{^field_required}}| None = None{{/field_required}}
+    {{/field}}
+    
+{{/result}}
